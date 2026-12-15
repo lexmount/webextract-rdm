@@ -1,4 +1,4 @@
-"""Multi-Channel Deterministic HTML/DOM Parser for WebExtract-Jev & RDM.
+"""Multi-Channel Deterministic HTML/DOM Parser for WebExtract-RDM & RDM.
 
 Extracts 4 complementary channels from raw/rendered HTML:
   1. Hierarchical DOM Semantic Blocks (for RDM Level-1 pruning) + Leaf Text Nodes (verbatim for SWDE/Web-Extract)

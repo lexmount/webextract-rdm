@@ -7,8 +7,8 @@ Scores strictly against the unmodified upstream `scrapinghub/product-extraction-
 Evaluates 6 controlled arms on identical 140 archived HTML pages:
   - Cell A (`base_single`): Unfinetuned Base Qwen4-35B-A3B + Single-Layer S1 (no block pruning, no backtracking)
   - Cell B (`base_recursive`): Unfinetuned Base Qwen4-35B-A3B + Full Recursive RDM S1
-  - Cell C (`sft_single`): SFT WebExtract-Jev + Single-Layer S1 (no block pruning, no backtracking)
-  - Cell D (`sft_recursive`): SFT WebExtract-Jev + Full Recursive RDM S1
+  - Cell C (`sft_single`): SFT WebExtract-RDM + Single-Layer S1 (no block pruning, no backtracking)
+  - Cell D (`sft_recursive`): SFT WebExtract-RDM + Full Recursive RDM S1
   - `base_equal_evidence_direct`: Unfinetuned Base Qwen4-35B-A3B Equal-Evidence 4-Channel Direct JSON
   - `external_equal_evidence_direct`: External General LLM (`deepseek-v4.1-flash`) on byte-identical prompts
 """
@@ -185,6 +185,7 @@ async def run_arm_direct_openai(
     model: str,
     concurrency: int,
     use_json_schema: bool,
+    reasoning_effort: str = "",
 ) -> tuple[dict[str, dict[str, Any]], dict[str, Any], float]:
     headers = {"Content-Type": "application/json"}
     if api_key:
@@ -213,9 +214,12 @@ async def run_arm_direct_openai(
         payload: dict[str, Any] = {
             "model": model,
             "messages": [{"role": "system", "content": sp}, {"role": "user", "content": up}],
-            "temperature": 0.0,
             "max_tokens": 2048 if "qwen" in model.lower() else 4096,
         }
+        if reasoning_effort:
+            payload["reasoning_effort"] = reasoning_effort
+        else:
+            payload["temperature"] = 0.0
         if "qwen" in model.lower():
             payload["chat_template_kwargs"] = {"enable_thinking": False}
         if use_json_schema:
@@ -229,12 +233,14 @@ async def run_arm_direct_openai(
         pr: dict[str, Any] = {"price": None, "sku": None, "availability": None}
         pt = ct = rt = 0
         async with sem:
-            for att in range(4):
+            for att in range(12):
                 try:
                     path = "/chat/completions" if eps[0].endswith("/v1") else "/v1/chat/completions"
                     resp = await hc.post(path, json=payload)
-                    if resp.status_code in (429, 500, 502, 503, 504) and att < 3:
-                        await asyncio.sleep(0.8 * (2**att))
+                    if resp.status_code in (429, 500, 502, 503, 504) and att < 11:
+                        ra = float(resp.headers.get("retry-after") or 0.0)
+                        wait_s = max(ra, min(25.0, 2.0 * (1.55**att))) + random.uniform(0.2, 1.5)
+                        await asyncio.sleep(wait_s)
                         continue
                     if resp.status_code == 400 and "response_format" in payload:
                         payload["response_format"] = {"type": "json_object"}
@@ -250,10 +256,10 @@ async def run_arm_direct_openai(
                     pr = _coerce_parsed_by_schema(parsed, PRODUCT_SCHEMA)
                     break
                 except Exception:
-                    if att == 3:
+                    if att == 11:
                         errs += 1
                     else:
-                        await asyncio.sleep(0.8 * (2**att))
+                        await asyncio.sleep(min(20.0, 1.5 * (1.5**att)) + random.uniform(0.2, 1.2))
         async with lock:
             preds[c.id] = pr
             pt_tot += pt
@@ -307,13 +313,15 @@ def bootstrap_zyte_effects(
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--zyte-root", type=Path, default=Path("./data/benchmarks/zyte"))
+    ap.add_argument("--zyte-root", type=Path, default=Path("/data3/sxh/webextract-models/benchmarks/zyte"))
     ap.add_argument("--prompts-jsonl", type=Path, default=None)
     ap.add_argument("--mode", choices=["all_local", "external_direct"], default="all_local")
     ap.add_argument("--sft-endpoints", default="http://127.0.0.1:18530,http://127.0.0.1:18531,http://127.0.0.1:18532,http://127.0.0.1:18533,http://127.0.0.1:18534")
     ap.add_argument("--base-endpoints", default="http://127.0.0.1:18536,http://127.0.0.1:18537")
     ap.add_argument("--external-url", default="")
     ap.add_argument("--external-model", default="deepseek-v4.1-flash")
+    ap.add_argument("--reasoning-effort", default="")
+    ap.add_argument("--concurrency", type=int, default=16)
     ap.add_argument("--api-key", default="")
     ap.add_argument("--out-dir", type=Path, required=True)
     args = ap.parse_args()
@@ -339,11 +347,21 @@ def main() -> None:
                 )
         key = args.api_key or os.environ.get("OPENAI_API_KEY", "")
         preds, usage, wall = asyncio.run(
-            run_arm_direct_openai(cases, prompts_map, args.external_url, key, args.external_model, concurrency=35, use_json_schema=False)
+            run_arm_direct_openai(
+                cases,
+                prompts_map,
+                args.external_url,
+                key,
+                args.external_model,
+                concurrency=args.concurrency,
+                use_json_schema=False,
+                reasoning_effort=args.reasoning_effort,
+            )
         )
         sc = score_zyte(cases, preds, view="original")
         res = {
             "model": args.external_model,
+            "reasoning_effort": args.reasoning_effort or "none",
             "view": "original_upstream_ground_truth",
             "cases": len(cases),
             "wall_seconds": wall,

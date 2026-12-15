@@ -1,10 +1,10 @@
-"""One-Command Public Uploader for WebExtract-Jev Model & Interactive Space to Hugging Face (`Lexmount`).
+"""One-Command Public Uploader for WebExtract-RDM Model & Interactive Space to Hugging Face (`Lexmount`).
 
 Usage (run on GPU host holding the merged model directory, with HF_TOKEN exported):
   HF_TOKEN="hf_xxx_with_Lexmount_write" python3 hf_release/push_to_huggingface.py \
-    --model-dir ./data/models/WebExtract-Jev-Qwen4-35B-A3B-soup-sft \
-    --model-repo Lexmount/WebExtract-Jev-Qwen4-35B-A3B \
-    --space-repo Lexmount/WebExtract-Jev-Demo
+    --model-dir /path/to/WebExtract-RDM-Qwen4-35B-A3B \
+    --model-repo Lexmount/WebExtract-RDM-Qwen4-35B-A3B \
+    --space-repo Lexmount/WebExtract-RDM-Demo
 """
 from __future__ import annotations
 
@@ -20,8 +20,8 @@ from huggingface_hub import HfApi
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--model-dir", type=Path, required=True)
-    ap.add_argument("--model-repo", default="Lexmount/WebExtract-Jev-Qwen4-35B-A3B")
-    ap.add_argument("--space-repo", default="Lexmount/WebExtract-Jev-Demo")
+    ap.add_argument("--model-repo", default="Lexmount/WebExtract-RDM-Qwen4-35B-A3B")
+    ap.add_argument("--space-repo", default="Lexmount/WebExtract-RDM-Demo")
     ap.add_argument("--repo-root", type=Path, default=Path(__file__).resolve().parent.parent)
     ap.add_argument("--skip-space", action="store_true")
     ap.add_argument("--skip-model", action="store_true")
@@ -77,7 +77,7 @@ def main() -> None:
                 repo_id=args.space_repo,
                 repo_type="space",
                 folder_path=str(sp_dir),
-                commit_message="Deploy WebExtract-Jev public interactive demo (Apache-2.0)",
+                commit_message="Deploy WebExtract-RDM public interactive demo (Apache-2.0)",
             )
         print(f"[HF] Space Demo live at: https://huggingface.co/spaces/{args.space_repo}", flush=True)
 

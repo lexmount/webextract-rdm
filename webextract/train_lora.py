@@ -1,4 +1,4 @@
-"""Clean 4xA100 Distributed Decision LoRA Trainer for WebExtract-Jev (`bare-v1`).
+"""Clean 4xA100 Distributed Decision LoRA Trainer for WebExtract-RDM (`bare-v1`).
 
 100% clean initialization from unmodified Apache-2.0 base models:
   - Phase 1: Qwen/Qwen3.8-27B (Qwen3_5ForCausalLM text backbone -> auto-remapped to vLLM multimodal adapter_vllm/)
@@ -772,7 +772,7 @@ def export_vllm_bundle(
             "verbalizers": ["false", "true", "0", "1", "2", "3", "4", "5"] + [chr(65 + i) for i in range(16)],
             "template_version": "bare-v1",
         },
-        "note": "WebExtract-Jev clean LoRA trained from unmodified base weights (zero Jev distillation)",
+        "note": "WebExtract-RDM clean LoRA trained from unmodified base weights (zero Jev distillation)",
     }
     (adapter_dir / "decision_head.json").write_text(json.dumps(head, indent=2) + "\n")
     print(f"[EXPORT] Saved {len(lora_tensors)} LoRA tensors + decision_head.json -> {adapter_dir}", flush=True)

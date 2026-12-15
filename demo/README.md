@@ -1,5 +1,5 @@
 ---
-title: WebExtract-Jev Interactive Demo
+title: WebExtract-RDM Interactive Demo
 emoji: 🕸️
 colorFrom: blue
 colorTo: indigo
@@ -11,9 +11,9 @@ license: apache-2.0
 short_description: Calibrated Recursive Decision & System-1/System-2 Web IE
 ---
 
-# WebExtract-Jev Interactive Demo
+# WebExtract-RDM Interactive Demo
 
-Interactive web extraction workbench for **WebExtract-Jev** (`Qwen4-35B-A3B` with calibrated `/v1/decide` linear decision head, Recursive Decision Model [RDM], Exact $O(m^2)$ GFM Bayes Set Decoding, and Dynamic `p_span` System-1 ↔ System-2 Routing).
+Interactive web extraction workbench for **WebExtract-RDM** (`Qwen4-35B-A3B` with calibrated `/v1/decide` linear decision head, Recursive Decision Model [RDM], Exact $O(m^2)$ GFM Bayes Set Decoding, and Dynamic `p_span` System-1 ↔ System-2 Routing).
 
 ## Features
 - **Live Mode Switching**: Toggle in real time between:

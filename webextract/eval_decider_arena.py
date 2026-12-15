@@ -2,7 +2,7 @@
 
 Evaluates ANY decision model — either OpenRouter Decisions API (`/api/alpha/decisions`
 with transparent state-hash multi-question micro-batching) OR self-hosted vLLM
-(`POST /v1/decide` such as autotrust/JEV-27B, autotrust/JEV-35B, or WebExtract-Jev) —
+(`POST /v1/decide` such as autotrust/JEV-27B, autotrust/JEV-35B, or WebExtract-RDM) —
 on the exact same RDM extraction engine (`parser.py` + `rdm_extractor.py`) and the
 exact same official scorers across 3 benchmarks:
 

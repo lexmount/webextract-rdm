@@ -611,6 +611,7 @@ async def run_direct_sgai(
     out_dir: Path,
     concurrency: int,
     use_json_schema: bool,
+    reasoning_effort: str = "",
 ) -> dict[str, Any]:
     out_dir.mkdir(parents=True, exist_ok=True)
     ckpt_path = out_dir / "direct_ckpt.jsonl"
@@ -659,9 +660,12 @@ async def run_direct_sgai(
         payload: dict[str, Any] = {
             "model": model,
             "messages": [{"role": "system", "content": sys_p}, {"role": "user", "content": usr_p}],
-            "temperature": 0.0,
             "max_tokens": 3072 if "qwen" in model.lower() else 4096,
         }
+        if reasoning_effort:
+            payload["reasoning_effort"] = reasoning_effort
+        else:
+            payload["temperature"] = 0.0
         if "qwen" in model.lower():
             payload["chat_template_kwargs"] = {"enable_thinking": False}
         if use_json_schema:
@@ -678,12 +682,13 @@ async def run_direct_sgai(
         pt = ct = rt = 0
         pred_obj: Any = None
         async with sem:
-            for attempt in range(4):
+            for attempt in range(12):
                 try:
                     path = "/chat/completions" if eps[0].endswith("/v1") else "/v1/chat/completions"
                     resp = await hc.post(path, json=payload)
-                    if resp.status_code in (429, 500, 502, 503, 504) and attempt < 3:
-                        await asyncio.sleep(min(10.0, 0.8 * (2**attempt)))
+                    if resp.status_code in (429, 500, 502, 503, 504) and attempt < 11:
+                        ra = float(resp.headers.get("retry-after") or 0.0)
+                        await asyncio.sleep(max(ra, min(25.0, 2.0 * (1.55**attempt))) + random.uniform(0.2, 1.5))
                         continue
                     if resp.status_code == 400 and "response_format" in payload:
                         payload["response_format"] = {"type": "json_object"}
@@ -704,12 +709,12 @@ async def run_direct_sgai(
                     ok = True
                     break
                 except Exception as exc:
-                    if attempt == 3:
+                    if attempt == 11:
                         errors += 1
                         if errors <= 8:
                             print(f"  [SGAI DIRECT ERR] idx={idx}: {exc}", flush=True)
                     else:
-                        await asyncio.sleep(min(8.0, 0.8 * (2**attempt)))
+                        await asyncio.sleep(min(20.0, 1.5 * (1.5**attempt)) + random.uniform(0.2, 1.2))
 
         dt = time.perf_counter() - t0
         m = score_sgai_item(pred_obj, schema_obj, gt_obj)
@@ -782,6 +787,7 @@ def main() -> None:
     ap.add_argument("--max-inflight", type=int, default=28)
     ap.add_argument("--threshold", type=float, default=0.25)
     ap.add_argument("--use-json-schema", action="store_true")
+    ap.add_argument("--reasoning-effort", default="")
     ap.add_argument("--out-dir", type=Path, required=True)
     args = ap.parse_args()
 
@@ -803,6 +809,7 @@ def main() -> None:
                 out_dir=args.out_dir,
                 concurrency=args.concurrency,
                 use_json_schema=args.use_json_schema,
+                reasoning_effort=args.reasoning_effort,
             )
         )
         return
@@ -859,6 +866,7 @@ def main() -> None:
                 out_dir=args.out_dir,
                 concurrency=args.concurrency,
                 use_json_schema=args.use_json_schema,
+                reasoning_effort=args.reasoning_effort,
             )
         )
         return

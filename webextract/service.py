@@ -1,4 +1,4 @@
-"""Webstone- & Lex-Web-Tools-Compatible Self-Hosted WebExtract-Jev Service.
+"""Webstone- & Lex-Web-Tools-Compatible Self-Hosted WebExtract-RDM Service.
 
 100% wire-compatible with BOTH:
   1. `lexmount/webstone` certified self-hosted evaluation harness
@@ -14,7 +14,7 @@
 Environment variables:
   WEBEXTRACT_ENDPOINTS       Comma-separated vLLM `serve_decide.py` URLs (default: http://127.0.0.1:18502)
   WEBEXTRACT_S2_MODEL        Served System 2 base model ID (default: Qwen/Qwen3.8-27B)
-  WEBEXTRACT_VERSION         Model/adapter version tag (default: WebExtract-Jev)
+  WEBEXTRACT_VERSION         Model/adapter version tag (default: WebExtract-RDM)
   WEBEXTRACT_ADAPTER_DIR     Path to active LoRA `adapter_vllm/` dir (hashed into `environment_sha256`)
   EXTRACTION_API_KEY         Bearer token for `/health` attestation & `/extract/*` (if unset, auth disabled for local dev)
   SNAPSHOT_ORIGINS           Optional comma-separated HTTPS origin allowlist (matches Webstone strict mode)
@@ -224,7 +224,7 @@ def create_app(
         if e.strip()
     ]
     model_name = s2_model or os.environ.get("WEBEXTRACT_S2_MODEL", "Qwen/Qwen3.8-27B")
-    ver = version or os.environ.get("WEBEXTRACT_VERSION", "WebExtract-Jev")
+    ver = version or os.environ.get("WEBEXTRACT_VERSION", "WebExtract-RDM")
     ad_dir = adapter_dir if adapter_dir is not None else os.environ.get("WEBEXTRACT_ADAPTER_DIR", "")
     fetch_timeout = float(os.environ.get("WEBEXTRACT_FETCH_TIMEOUT", "25"))
     default_audit = str(Path(__file__).resolve().parent.parent / "logs" / "extract_audit.jsonl")
@@ -279,12 +279,12 @@ def create_app(
         transport=httpx.AsyncHTTPTransport(local_address="0.0.0.0", retries=1),
         follow_redirects=True,
         headers={
-            "User-Agent": "WebExtract-Jev/1.0 (+https://webstone.lexmount.io)",
+            "User-Agent": "WebExtract-RDM/1.0 (+https://webstone.lexmount.io)",
             "Accept-Encoding": "gzip, deflate",
         },
     )
 
-    app = FastAPI(title="WebExtract-Jev Self-Hosted Extraction Service", version=ver)
+    app = FastAPI(title="WebExtract-RDM Self-Hosted Extraction Service", version=ver)
 
     @app.on_event("shutdown")
     async def _shutdown() -> None:
