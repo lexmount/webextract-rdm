@@ -247,14 +247,15 @@ async def _call_gateway(mode: str, html_text: str, url: str, schema_obj: dict[st
     }
     t0 = time.perf_counter()
     async with httpx.AsyncClient(timeout=httpx.Timeout(90.0, connect=10.0), verify=False, trust_env=False) as hc:
-        resp = await hc.post(f"{GATEWAY_URL}/extract", headers=headers, json=payload)
+        resp = await hc.post(f"{GATEWAY_URL}/extract/webextract_jev", headers=headers, json=payload)
         if resp.status_code != 200:
-            raise RuntimeError(f"Backend HTTP {resp.status_code}: {resp.text[:240]}")
+            raise RuntimeError(f"Backend HTTP {resp.status_code}")
         body = resp.json()
     dt = round(time.perf_counter() - t0, 3)
     if not body.get("success", False):
-        raise RuntimeError(str(body.get("error") or "Extraction failed"))
-    tr = body.get("trace") or {"mode": mode}
+        raise RuntimeError(str(body.get("error") or "Extraction failed")[:240])
+    tr = dict(body.get("trace") or {"mode": mode})
+    tr.pop("runtime", None)
     tr["elapsed_seconds"] = body.get("elapsed_seconds", dt)
     return body.get("data"), tr, dt
 
