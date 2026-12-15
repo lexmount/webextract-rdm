@@ -1,6 +1,6 @@
 """RDM 2.0 Cross-Container Boundary-Pointer & Interior-Surgery Article Body Extractor.
 
-Implements Decision D4 from the WebExtract-Jev 2.0 Master Spec (`s2_calls = 0`):
+Implements Decision D4 from the WebExtract-RDM 2.0 Master Spec (`s2_calls = 0`):
   1. Mixed-Content DOM Paragraph Tokenizer:
        - Captures BOTH standard `<p>/<h2>/<blockquote>/<li>` elements AND `<br>`-delimited inline text
          runs sitting directly inside mixed container `<div>/<article>/<section>` elements alongside

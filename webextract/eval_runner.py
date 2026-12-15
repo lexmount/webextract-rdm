@@ -1,4 +1,4 @@
-"""Unified 3-Benchmark Evaluation Runner for WebExtract-Jev.
+"""Unified 3-Benchmark Evaluation Runner for WebExtract-RDM.
 
 Runs on Zyte-140, SWDE-800, and LexBench-Web-Extract (verified offline HTML pages)
 with multi-replica async concurrency, sticky prefix routing, checkpointing, and official Webstone scoring.

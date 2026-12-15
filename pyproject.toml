@@ -3,7 +3,7 @@ requires = ["setuptools>=68.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "webextract-jev"
+name = "webextract-rdm"
 version = "1.0.0"
 description = "Calibrated Recursive Decision & Dual-System Web Information Extraction Framework"
 readme = "README.md"

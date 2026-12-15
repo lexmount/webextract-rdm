@@ -13,7 +13,7 @@ implements the exact `jev27-bare-v1` 1-token logprob readout + `decision_head.js
 Usage:
   python3 -m webextract.serve_decide_gateway \
     --upstream http://127.0.0.1:8000 \
-    --model-dir ./data/models/WebExtract-Jev-Qwen4-35B-A3B-merged \
+    --model-dir ./data/models/WebExtract-RDM-Qwen4-35B-A3B-merged \
     --served-model Qwen/Qwen4-35B-A3B \
     --host 0.0.0.0 --port 18504
 """
@@ -110,7 +110,7 @@ def create_gateway_app(
     for tid in head["verbalizer_ids"]:
         id_to_str.setdefault(int(tid), tok.decode([int(tid)]))
 
-    app = FastAPI(title="WebExtract-Jev Engine-Agnostic /v1/decide Gateway")
+    app = FastAPI(title="WebExtract-RDM Engine-Agnostic /v1/decide Gateway")
     state_holder: dict[str, Any] = {"client": None, "sem": asyncio.Semaphore(max_inflight)}
 
     @app.on_event("startup")

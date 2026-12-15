@@ -1,6 +1,6 @@
 """RDM 2.0 Pure-S1 16-Option Parallel Tournament & Layer 2.5 Adaptive Micro-Span Cutter.
 
-Implements Decisions D1, D2, D3, D5, D9 from the WebExtract-Jev 2.0 Master Spec:
+Implements Decisions D1, D2, D3, D5, D9 from the WebExtract-RDM 2.0 Master Spec:
   1. `decide_tournament_16`:
        - Enforces <= 16 options (`A..P`) per `/v1/decide` call, 100% aligned with the 24-slot narrow
          `decision_head.json` and AI Infra's `--max-logprobs 24` single-GPU `TP=1` fast-path.

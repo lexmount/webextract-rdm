@@ -22,18 +22,18 @@ tags:
   - json-schema
 ---
 
-# WebExtract-Jev (`Qwen4-35B-A3B`)
+# WebExtract-RDM (`Qwen4-35B-A3B`)
 
-**WebExtract-Jev** is an open-weights, Apache-2.0 licensed dual-system model and modular inference framework for **schema-constrained structured web information extraction**. Built on the sparse Mixture-of-Experts (`Qwen4-35B-A3B`, 35B total / 3B active parameters per token) hybrid Gated-DeltaNet + Attention architecture, it pairs a **post-hoc temperature-calibrated 1-token System-1 decision head (`/v1/decide`)** with **same-backbone Guided-JSON System-2 generation (`/v1/chat/completions`)** inside a single vLLM engine.
+**WebExtract-RDM** is an open-weights, Apache-2.0 licensed dual-system model and modular inference framework for **schema-constrained structured web information extraction**. Built on the sparse Mixture-of-Experts (`Qwen4-35B-A3B`, 35B total / 3B active parameters per token) hybrid Gated-DeltaNet + Attention architecture, it pairs a **post-hoc temperature-calibrated 1-token System-1 decision head (`/v1/decide`)** with **same-backbone Guided-JSON System-2 generation (`/v1/chat/completions`)** inside a single vLLM engine.
 
-- **Code Repository (Apache-2.0)**: [https://github.com/lexmount/webextract-jev](https://github.com/lexmount/webextract-jev)
-- **Interactive Online Demo**: [https://huggingface.co/spaces/Lexmount/WebExtract-Jev-Demo](https://huggingface.co/spaces/Lexmount/WebExtract-Jev-Demo)
+- **Code Repository (Apache-2.0)**: [https://github.com/lexmount/webextract-rdm](https://github.com/lexmount/webextract-rdm)
+- **Interactive Online Demo**: [https://huggingface.co/spaces/Lexmount/WebExtract-RDM-Demo](https://huggingface.co/spaces/Lexmount/WebExtract-RDM-Demo)
 
 ---
 
 ## Architecture Overview
 
-Direct full-page LLM generation over raw HTML suffers from heavy token consumption, value paraphrasing, and schema/link hallucination. **WebExtract-Jev** decomposes web extraction into three auditable stages:
+Direct full-page LLM generation over raw HTML suffers from heavy token consumption, value paraphrasing, and schema/link hallucination. **WebExtract-RDM** decomposes web extraction into three auditable stages:
 
 1. **Deterministic 4-Channel HTML/DOM Representation (`webextract/parser.py`)**:
    - **Channel 1**: Hierarchical semantic DOM blocks (`SemanticBlock`) and verbatim leaf text nodes (`TextCandidate`).
@@ -68,13 +68,13 @@ This repository distributes **merged `bfloat16` weights** (`33` safetensors shar
 Serve **both** System-1 (`/v1/decide`) and System-2 (`/v1/chat/completions`) from a single `A100-80GB` GPU:
 
 ```bash
-git clone https://github.com/lexmount/webextract-jev.git
-cd webextract-jev
+git clone https://github.com/lexmount/webextract-rdm.git
+cd webextract-rdm
 
-MODEL_DIR="/path/to/WebExtract-Jev-Qwen4-35B-A3B"
+MODEL_DIR="/path/to/WebExtract-RDM-Qwen4-35B-A3B"
 
 docker run -d --init \
-  --name webextract-jev \
+  --name webextract-rdm \
   --gpus '"device=0"' --network host --ipc host \
   -v "$(pwd):/workspace" \
   -v "$MODEL_DIR:/model:ro" \
@@ -132,4 +132,4 @@ asyncio.run(main())
 ## Ethical Considerations & License
 
 - **License**: Released under the **Apache License 2.0**.
-- **Responsible Web Extraction**: WebExtract-Jev operates strictly on caller-supplied HTML documents and does not bypass robots.txt, paywalls, authentication gates, or anti-bot challenges. Benchmark reproductions distribute SHA-256 verification digests and official upstream loaders rather than redistributing copyrighted third-party web archives.
+- **Responsible Web Extraction**: WebExtract-RDM operates strictly on caller-supplied HTML documents and does not bypass robots.txt, paywalls, authentication gates, or anti-bot challenges. Benchmark reproductions distribute SHA-256 verification digests and official upstream loaders rather than redistributing copyrighted third-party web archives.

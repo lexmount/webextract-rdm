@@ -1,4 +1,4 @@
-"""WebExtract-Jev Public Interactive Demo (WWW Resource Track Artifact).
+"""WebExtract-RDM Public Interactive Demo (WWW Resource Track Artifact).
 
 Features:
   - Live switching between `rdm_hybrid` (System-1 RDM + p_span System-1<->System-2 Gate),
@@ -418,9 +418,9 @@ def load_example(idx: int) -> tuple[str, str, str, str]:
 
 
 def build_demo() -> gr.Blocks:
-    with gr.Blocks(title="WebExtract-Jev — Recursive Decision & Dual-System Web Extraction Demo") as demo:
+    with gr.Blocks(title="WebExtract-RDM — Recursive Decision & Dual-System Web Extraction Demo") as demo:
         gr.Markdown(
-            "# WebExtract-Jev: Calibrated Recursive Decision & System-1 ↔ System-2 Web Extraction\n"
+            "# WebExtract-RDM: Calibrated Recursive Decision & System-1 ↔ System-2 Web Extraction\n"
             "Paste raw **HTML** and a target **JSON Schema** (plus an optional natural-language filter/span instruction) "
             "to inspect the 4-channel DOM representation, toggle between **`rdm_hybrid`** (Recursive System-1 + `p_span` Gate + GFM Set Decoding) "
             "and **`s2_fullpage`** (Equal-Evidence Full-Page Autoregressive Generation), and audit the full decision trace."
@@ -450,7 +450,7 @@ def build_demo() -> gr.Blocks:
 
         trace_md_out = gr.Markdown(label="Decision Trace Summary")
         with gr.Row():
-            rdm_out = gr.Code(label="WebExtract-Jev (`rdm_hybrid`) JSON Output", language="json", lines=12)
+            rdm_out = gr.Code(label="WebExtract-RDM (`rdm_hybrid`) JSON Output", language="json", lines=12)
             s2_out = gr.Code(label="Equal-Evidence Direct (`s2_fullpage`) JSON Output", language="json", lines=12)
         raw_trace_out = gr.Code(label="Full Auditable Decision Trace & 4-Channel Parser Diagnostics (JSON)", language="json", lines=14)
 
