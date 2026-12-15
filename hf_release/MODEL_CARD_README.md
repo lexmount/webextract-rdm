@@ -31,6 +31,19 @@ tags:
 
 ---
 
+## Official External Benchmark Highlights
+
+| Benchmark & Official Protocol | WebExtract-RDM (Ours) | Equal-Evidence Direct LLMs (`gpt-6-luna` / `deepseek-v4.1-flash` / `Base Qwen4`) | Open-Weights Decision Models (`JEV-27B` / `Wald-26B-A4B` / `JEV-35B`) |
+|:--|:--:|:--:|:--:|
+| **SWDE Official 8,000 Pages** (80 sites × 100 pages, AutoScraper 320 / SIGIR'11 Page-Hit) | **`85.15%` / `88.50%`** (`0` S2 calls) | `71.77%` / `69.91%` / `69.64%` (AutoScraper) | `76.88%` / `75.16%` / `57.13%` (AutoScraper) |
+| **Zyte Products Official 140 Pages** (Price / SKU / Availability F1 · Full-Page Exact) | **`90.98 / 78.83 / 95.34%` · `67.86%`** | `44.29%` / `55.00%` / `57.14%` (Full-Page Exact) | `91.32/69.63/92.81%` (`JEV-27B`) · `90.30/77.49/90.11%` (`Wald-26B`) |
+| **ScrapeGraphAI-100k `human_eval`** ($n=100$, Schema Compliance · Strict Valid Value) | **`98.00%` · `44.15%`** (`18.78s`, `p_span` gate) | `62.0% · 38.77%` / `50.0% · 33.67%` / `99.0% · 43.37%` (`37–45s`) | — |
+| **ScrapeGraphAI-100k `test`** ($n=2,808$, Schema Compliance · Strict Valid Value) | **`97.15%` · `39.17%`** (Focused S2, `4.08×` faster) | `62.6% · 31.51%` / `46.6% · 27.52%` / `96.7% · 38.71%` | — |
+
+Full SFT training data provenance (`48,000` Branch-1 + `55,792` Branch-2A + `17,420` Branch-2B samples, `4,105` held-out calibration rows, and `LeakageGuard` zero-overlap audit across `843` hosts / `8,990` URLs / `38,416` HTML SHA-256 digests) is documented in [`docs/SFT_DATA_PROVENANCE.md`](https://github.com/lexmount/webextract-rdm/blob/main/docs/SFT_DATA_PROVENANCE.md).
+
+---
+
 ## Architecture Overview
 
 Direct full-page LLM generation over raw HTML suffers from heavy token consumption, value paraphrasing, and schema/link hallucination. **WebExtract-RDM** decomposes web extraction into three auditable stages:
