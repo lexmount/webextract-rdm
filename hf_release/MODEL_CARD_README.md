@@ -1,0 +1,135 @@
+---
+license: apache-2.0
+base_model: Qwen/Qwen4-35B-A3B
+base_model_relation: finetune
+library_name: vllm
+pipeline_tag: text-generation
+language:
+  - en
+  - zh
+  - de
+  - ru
+  - ko
+  - ar
+tags:
+  - web-extraction
+  - structured-output
+  - recursive-decision-model
+  - system-1
+  - system-2
+  - calibrated-decisions
+  - mixture-of-experts
+  - json-schema
+---
+
+# WebExtract-Jev (`Qwen4-35B-A3B`)
+
+**WebExtract-Jev** is an open-weights, Apache-2.0 licensed dual-system model and modular inference framework for **schema-constrained structured web information extraction**. Built on the sparse Mixture-of-Experts (`Qwen4-35B-A3B`, 35B total / 3B active parameters per token) hybrid Gated-DeltaNet + Attention architecture, it pairs a **post-hoc temperature-calibrated 1-token System-1 decision head (`/v1/decide`)** with **same-backbone Guided-JSON System-2 generation (`/v1/chat/completions`)** inside a single vLLM engine.
+
+- **Code Repository (Apache-2.0)**: [https://github.com/lexmount/webextract-jev](https://github.com/lexmount/webextract-jev)
+- **Interactive Online Demo**: [https://huggingface.co/spaces/Lexmount/WebExtract-Jev-Demo](https://huggingface.co/spaces/Lexmount/WebExtract-Jev-Demo)
+
+---
+
+## Architecture Overview
+
+Direct full-page LLM generation over raw HTML suffers from heavy token consumption, value paraphrasing, and schema/link hallucination. **WebExtract-Jev** decomposes web extraction into three auditable stages:
+
+1. **Deterministic 4-Channel HTML/DOM Representation (`webextract/parser.py`)**:
+   - **Channel 1**: Hierarchical semantic DOM blocks (`SemanticBlock`) and verbatim leaf text nodes (`TextCandidate`).
+   - **Channel 2**: High-value HTML attributes (`@href`, `@src`, `@data-*`, `@content`, `@datetime`) with deterministic relative-to-absolute URL resolution.
+   - **Channel 3**: Embedded structured metadata (`JSON-LD`, `Microdata`, `OpenGraph`, form inputs, and script key-value pairs).
+   - **Channel 4**: Repeated structural path groups (`StructuralGroup`) and 2D table/card clusters.
+2. **Calibrated System-1 Recursive Decision Model (RDM) + Exact $O(m^2)$ GFM Bayes Set Decoding**:
+   - **Level 1 (Block/Container Focusing)**: Prunes cookie banners, navigation bars, and related-product carousels to focus on primary evidence blocks.
+   - **Level 2 (Shared-Prefix Field & Set Decisions)**: Evaluates all schema fields over one byte-identical shared page state prefix (maximizing Mamba+Attention SHA-256 prefix cache hits). Multi-value list fields are decoded via exact $O(m^2)$ General F-Measure maximization (`gfm_decode_set`) rather than heuristic fixed thresholds.
+   - **Epistemic Separation**: Distinguishes scope misses (`EXPAND_SCOPE` backtracking to unselected blocks) from calibrated global emptiness (`ABSTAIN_NULL`).
+3. **Dynamic `p_span` System-1 ↔ System-2 Routing**:
+   - A calibrated System-1 binary decision (`kind="noul"`) estimates `p_span`, the probability that satisfying the schema/query requires sub-span synthesis inside prose, format normalization, or multi-condition filtering rather than verbatim DOM node selection.
+   - Verbatim atomic/multi-value queries execute on **Pure System-1** (`0` autoregressive generation tokens); complex nested (`array_of_objects`) or high-`p_span` queries delegate exclusively the **RDM-focused blocks** to **System-2 Guided-JSON** on the same served checkpoint.
+
+---
+
+## Repository Contents & Calibrated Decision Head
+
+This repository distributes **merged `bfloat16` weights** (`33` safetensors shards, zero runtime LoRA overhead) together with the calibrated decision head artifacts:
+
+| File | Description |
+|:--|:--|
+| `model-00001-of-00033.safetensors` .. `00033` | Merged BF16 backbone + supervised recursive decision weights |
+| `decision_head.json` | 24-way linear verbalizer projection & logit bias vector (`Yes`/`No` + `A`..`P` choice slots) |
+| `calibration.json` | Post-hoc NLL-calibrated temperatures (`T_noul = 1.152543`, `T_choice = 1.124308`) |
+| `config.json`, `tokenizer*`, `processing_qwen4.py` | Tokenizer & model configuration |
+
+---
+
+## Quickstart: Single-GPU (`TP=1`) vLLM Deployment
+
+Serve **both** System-1 (`/v1/decide`) and System-2 (`/v1/chat/completions`) from a single `A100-80GB` GPU:
+
+```bash
+git clone https://github.com/lexmount/webextract-jev.git
+cd webextract-jev
+
+MODEL_DIR="/path/to/WebExtract-Jev-Qwen4-35B-A3B"
+
+docker run -d --init \
+  --name webextract-jev \
+  --gpus '"device=0"' --network host --ipc host \
+  -v "$(pwd):/workspace" \
+  -v "$MODEL_DIR:/model:ro" \
+  -e VLLM_USE_RUST_FRONTEND=0 \
+  -e JEV_DECIDE_HEAD_DIR=/model \
+  --entrypoint python3 vllm/vllm-openai:qwen4 \
+  /workspace/webextract/serve_decide_qwen4.py \
+  --model /model \
+  --served-model-name Qwen/Qwen4-35B-A3B \
+  --host 127.0.0.1 --port 18504 \
+  --tensor-parallel-size 1 --dtype bfloat16 \
+  --max-model-len 32768 --gpu-memory-utilization 0.93 \
+  --enable-prefix-caching --prefix-caching-hash-algo sha256 \
+  --language-model-only --trust-remote-code \
+  --logprobs-mode processed_logits --max-logprobs 24 \
+  --trust-request-chat-template \
+  --max-num-seqs 32 --max-num-batched-tokens 16384 \
+  --async-scheduling \
+  --engram-config '{"cpu_offload": true}' \
+  --prefix-cache-retention-interval 1088 \
+  --enable-mamba-shared-prefix-checkpoint \
+  --disable-flashinfer-autotune
+```
+
+### Python Extraction Example
+
+```python
+import asyncio
+from webextract.client import DualSystemClient
+from webextract.rdm_extractor import extract_rdm_hybrid
+
+SCHEMA = {
+    "type": "object",
+    "properties": {
+        "price": {"type": ["number", "null"], "description": "Current selling price"},
+        "sku": {"type": ["string", "null"], "description": "Primary product SKU"},
+        "availability": {"enum": ["InStock", "OutOfStock", None]},
+    },
+    "required": ["price", "sku", "availability"],
+}
+
+async def main():
+    client = DualSystemClient(["http://127.0.0.1:18504"], s2_model="Qwen/Qwen4-35B-A3B")
+    html = open("product.html", encoding="utf-8").read()
+    data, trace = await extract_rdm_hybrid(client, "page_1", html, "https://shop.example/item", SCHEMA)
+    print("Extracted JSON:", data)
+    print("Decision Trace:", trace)
+    await client.close()
+
+asyncio.run(main())
+```
+
+---
+
+## Ethical Considerations & License
+
+- **License**: Released under the **Apache License 2.0**.
+- **Responsible Web Extraction**: WebExtract-Jev operates strictly on caller-supplied HTML documents and does not bypass robots.txt, paywalls, authentication gates, or anti-bot challenges. Benchmark reproductions distribute SHA-256 verification digests and official upstream loaders rather than redistributing copyrighted third-party web archives.
