@@ -189,7 +189,7 @@ async def run_liveweb_ie_full(
         for it in items:
             gid = it["group_id"]
             qtype = it["type"]
-            is_multi = qtype in ("type_2", "type_4")
+            is_multi = qtype in ("type_3", "type_4")
             urls = site_groups.get(gid, [])
             # Load GT for every attribute in this query
             attr_gt: dict[str, dict[str, list[str]]] = {}
