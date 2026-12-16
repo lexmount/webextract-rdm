@@ -56,4 +56,4 @@ $$W_{\text{WebExtract-RDM}} = 0.55 \cdot W_{\text{Branch-1 (通用结构化决�
 ## 4. 独立留出温度校准与 `LeakageGuard` 三重物理防泄漏摘要
 
 - **留出温度校准集**：`1,455` 个页面组隔离的 **`4,105` 条**样本（`choice` `3,181`、`noul` `924`），仅拟合校准温度（合并后 $T_{\text{noul}} = 1.152543$，$T_{\text{choice}} = 1.124308$）。
-- **`LeakageGuard` 全局物理黑名单**：共锁定并拦截 **`843` 个评测主域名/站点标识**、**`8,990` 条评测 URL** 及 **`38,416` 个评测 HTML SHA-256 指纹**，确保 `Zyte (140)`、`SWDE (8,000)`、`ScrapeGraphAI-100k (100 / 2,808)`、`LiveWeb-IE (4,690)`、`Expanded-SWDE (2,100)`、`NewsXLM 6 语种主集 (2,916)`、`WebSRC Dev (20 站 913 页)` 与 `Zyte Articles (181)` **全部实现 `0` 域名、`0` URL、`0` 页面哈希泄漏**。
+- **`LeakageGuard` 全局物理黑名单**：共锁定并拦截 **`843` 个评测主域名/站点标识**、**`8,990` 条评测 URL** 及 **`38,416` 个评测 HTML SHA-256 指纹**，确保 `Zyte (140)`、`SWDE (8,000)`、`ScrapeGraphAI-100k (100 / 2,808)`、`LiveWeb-IE (4,690)`、`Expanded-SWDE (2,100)`、`NewsXLM 6 语种主集 (2,916)` 与 `WebSRC Dev (20 站 913 页)` **全部实现 `0` 域名、`0` URL、`0` 页面哈希泄漏**。
