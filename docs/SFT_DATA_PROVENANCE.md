@@ -1,6 +1,6 @@
 # 附录：WebExtract-RDM 监督微调（SFT）数据溯源、构成配比与零泄漏审计清单
 
-本文件记录 `WebExtract-RDM`（公开权重仓库：[Lexmount/WebExtract-RDM-Qwen4-35B-A3B](https://huggingface.co/Lexmount/WebExtract-RDM-Qwen4-35B-A3B)，`Apache-2.0`）两分支监督微调语料与留出温度校准集的完整数据溯源与 `LeakageGuard` 物理隔离摘要，可直接用于论文正文 §2.2 概述及评测报告/补充材料附录。
+本文件记录 `WebExtract-RDM`（公开权重仓库：[Lexmount/WebExtract-RDM](https://huggingface.co/Lexmount/WebExtract-RDM)，`Apache-2.0`）两分支监督微调语料与留出温度校准集的完整数据溯源与 `LeakageGuard` 物理隔离摘要，可直接用于论文正文 §2.2 概述及评测报告/补充材料附录。
 
 ---
 
@@ -56,4 +56,4 @@ $$W_{\text{WebExtract-RDM}} = 0.55 \cdot W_{\text{Branch-1 (通用结构化决�
 ## 4. 独立留出温度校准与 `LeakageGuard` 三重物理防泄漏摘要
 
 - **留出温度校准集**：`1,455` 个页面组隔离的 **`4,105` 条**样本（`choice` `3,181`、`noul` `924`），仅拟合校准温度（合并后 $T_{\text{noul}} = 1.152543$，$T_{\text{choice}} = 1.124308$）。
-- **`LeakageGuard` 全局物理黑名单**：共锁定并拦截 **`843` 个评测主域名/站点标识**、**`8,990` 条评测 URL** 及 **`38,416` 个评测 HTML SHA-256 指纹**，确保 `Zyte Products (140)`、`SWDE (8,000 / 800)`、`ScrapeGraphAI-100k (100 / 2,808)`、`LiveWeb-IE (4,690)`、`Expanded-SWDE (2,100)`、`NewsXLM 6 语种主集 (2,916)`、`WebSRC Dev (20 站 913 页)` 与 `Zyte Articles (181)` **全部实现 `0` 域名、`0` URL、`0` 页面哈希泄漏**。
+- **`LeakageGuard` 全局物理黑名单**：共锁定并拦截 **`843` 个评测主域名/站点标识**、**`8,990` 条评测 URL** 及 **`38,416` 个评测 HTML SHA-256 指纹**，确保 `Zyte (140)`、`SWDE (8,000)`、`ScrapeGraphAI-100k (100 / 2,808)`、`LiveWeb-IE (4,690)`、`Expanded-SWDE (2,100)`、`NewsXLM 6 语种主集 (2,916)`、`WebSRC Dev (20 站 913 页)` 与 `Zyte Articles (181)` **全部实现 `0` 域名、`0` URL、`0` 页面哈希泄漏**。

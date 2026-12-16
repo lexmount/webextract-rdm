@@ -1,24 +1,52 @@
 # WebExtract-RDM: Calibrated Recursive Decision & Dual-System Web Extraction
 
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-green.svg)](LICENSE)
-[![Model on Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-WebExtract--RDM--Qwen4--35B--A3B-yellow)](https://huggingface.co/Lexmount/WebExtract-RDM-Qwen4-35B-A3B)
+[![Model on Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-WebExtract--RDM-yellow)](https://huggingface.co/Lexmount/WebExtract-RDM)
 [![Interactive Demo](https://img.shields.io/badge/%F0%9F%95%B8%EF%B8%8F%20Demo-Gradio%20Space-blue)](https://huggingface.co/spaces/Lexmount/WebExtract-RDM-Demo)
 
 **WebExtract-RDM** is an open-source, Apache-2.0 licensed software resource, calibrated recursive decision model, and benchmark evaluation suite for **schema-constrained structured web information extraction**. Rather than passing raw HTML directly into unconstrained autoregressive decoding, WebExtract-RDM decomposes extraction into:
 
 1. **Deterministic 4-Channel HTML/DOM Parsing (`webextract/parser.py`)**: Extracts semantic DOM blocks & verbatim leaf text nodes, resolved HTML attributes (`@href`, `@src`, `@data-*`), embedded structured metadata (`JSON-LD`, `Microdata`, `OpenGraph`, script KV), and repeated structural path groups / 2D tables in pure Python stdlib (~5–15 ms/page).
 2. **Calibrated System-1 Recursive Decision Model (`webextract/rdm_extractor.py` + `webextract/set_decoder.py`)**: Executes single-forward-pass calibrated `/v1/decide` choices (`choice` / `noul`) over a shared page prefix, exact $O(m^2)$ GFM Bayes Set Decoding for multi-value lists, and epistemic separation between scope expansion (`EXPAND_SCOPE`) and null abstention (`ABSTAIN_NULL`).
-3. **Dynamic `p_span` System-1 ↔ System-2 Routing**: Routes verbatim scalar/list extraction to pure System-1 (`0` autoregressive generation tokens) while delegating inner prose sub-spans, conditional filtering, and nested `array_of_objects` schemas to Focused System-2 Guided-JSON over the RDM-pruned blocks.
+3. **Dynamic `p_span` System-1 ↔ Focused System-2 Routing**: Routes verbatim scalar/list extraction to pure System-1 (`0` autoregressive generation tokens) while delegating inner prose sub-spans, conditional filtering, and nested `array_of_objects` schemas to Focused System-2 Guided-JSON over only the RDM-pruned blocks.
 4. **Pluggable Decision Backend Arena (`webextract/eval_decider_arena.py`)**: Evaluates local vLLM checkpoints, open-weights decision models (`Wald-26B-A4B`, `JEV-27B`, `JEV-35B`), commercial decision APIs, and equal-evidence direct LLM baselines (`Base Qwen4-35B-A3B`, `deepseek-v4.1-flash`, `gpt-6-luna`) under identical 4-channel inputs and official upstream scorers.
 
 ---
 
-## Key Evaluation Highlights (Official Upstream Protocols)
+## 1. Standard Web Extraction & QA Benchmarks (Pure System-1 · `0` Generation Tokens)
 
-- **SWDE Official 8,000-Page Protocol** (`80 sites × 100 pages`, `320` site-attribute pairs): **`85.15%` AutoScraper Macro-F1** / **`88.50%` SIGIR'11 Page-Hit F1** with **`0` System-2 generation calls**, outperforming all three equal-evidence direct LLMs (`gpt-6-luna` `71.77%`, `deepseek-v4.1-flash` `69.91%`, `Base Qwen4-35B-A3B` `69.64%`) by **`+13.38` to `+15.52 pp`** across 8/8 domains and all three open-weights decision models (`autotrust/JEV-27B` `76.88%`, `org2ai/Wald-26B-A4B` `75.16%`, `autotrust/JEV-35B` `57.13%`) by **`+8.27` to `+28.02 pp`**.
-- **Zyte Products Official 140 Pages** ($2 \times 2$ Controlled Ablation + 3 Equal-Evidence Direct LLMs): **`90.98%` Price F1 / `78.83%` SKU F1 / `95.34%` Availability F1 / `67.86%` Full-Page Exact Match** while cutting input tokens by **`47.1%`** vs. single-layer selection and outperforming `Base Qwen4` (`57.14%`), `deepseek-v4.1-flash` (`55.00%`), and `gpt-6-luna` (`44.29%`) on full-page exact match.
-- **ScrapeGraphAI-100k Paired System-1 ↔ System-2 Gating** (`human_eval` $n=100$ & `test` $n=2,808$, frozen $\tau=0.15$): **`98.00%` Schema Compliance** and **`44.15%` Strict Schema-Valid Value Score** on `human_eval` (**`2.2×–2.4×` faster** than direct LLMs, beating `gpt-6-luna` `38.77%`, `deepseek-v4.1-flash` `33.67%`, and `Base Qwen4` `43.37%`), and **`39.17%` / `37.66%` Strict Schema-Valid Value Score** on `test` (`2.46×` faster, saving `20.1%` flat generation calls under `p_span` gating).
-- **SFT Training Data Provenance & Zero-Leakage Audit**: Full per-source breakdown (`48,000` Branch-1 + `55,792` Branch-2A + `17,420` Branch-2B rows, `4,105` held-out calibration rows, `LeakageGuard` blocking `843` hosts / `8,990` URLs / `38,416` HTML SHA-256 digests) is documented in [`docs/SFT_DATA_PROVENANCE.md`](docs/SFT_DATA_PROVENANCE.md).
+On standard structured web extraction and structural reading comprehension benchmarks where target values reside verbatim in DOM nodes, HTML attributes, embedded JSON-LD, or 2D tables, **WebExtract-RDM** executes purely via **System-1 Recursive Decisions (`0` autoregressive generation calls)**:
+
+| Official Public Benchmark | Scale & Protocol | Official Primary Metric | Base Backbone Direct | External Direct (`gpt-6-luna` / `deepseek-v4.1-flash`) | Best Open-Weights Decider (`JEV-27B` / `Wald-26B`) | **WebExtract-RDM (Ours)** |
+|:--|:--|:--|--:|--:|--:|--:|
+| **SWDE** | 8,000 pages (8 domains × 80 sites × first 100 pages) | AutoScraper Macro-F1 | 69.64% | 71.77% / 69.91% | 76.88% / 75.16% | **85.15%** |
+| **Zyte** | 140 product pages (official `ground-truth.json`) | Full-Page Exact (Stock F1) | 57.14% (87.12%) | 44.29% / 55.00% | — (92.81% / 90.11%) | **67.86% (95.34%)** |
+| **LiveWeb-IE** | 15 sites / 4,690 live pages / 342 queries | Query Macro-F1 | 29.49% | — | 40.88% / 41.45% | **54.15%** |
+| **Expanded-SWDE** | 21 sites × 100 pages = 2,100 pages (297 attrs) | Site-Attribute Macro-F1 | 83.76% | — | 66.81% / 72.02% | **87.14%** |
+| **NewsXLM** | 6 languages (`ar/de/en/ko/ru/zh`), 2,916 pages | 5-Attribute Macro-F1 | 56.45% | — | 61.28% / 60.18% | **70.18%** |
+| **WebSRC Dev** | 20 unseen sites, 913 pages / 52,826 QAs | Exact Match (EM) | 87.16% | — | 80.00% / 80.03% | **87.43%** |
+| **Zyte Articles** | 181 multi-domain news articles | Article Body Word-F1 | 96.65% | — | 93.29% / 92.21% | **96.19%** |
+
+---
+
+## 2. Complex Nested Schemas & RDM-Guided System-2 (`ScrapeGraphAI-100k`)
+
+When user schemas contain **deeply nested `array_of_objects` (`$defs`)** or require **free-form sub-span synthesis**, unconstrained direct LLM generation suffers from severe JSON Schema violations and full-page DOM distraction. **WebExtract-RDM** first prunes unrelated DOM blocks via System-1 RDM (`>70%` context reduction), then applies a calibrated `p_span` gate (`τ = 0.15`) to route complex synthesis queries to Focused System-2 Guided-JSON over only the selected blocks:
+
+| Split & Scale | Method | Schema Compliance | Strict Schema-Valid Score | Loose Value Score | Latency |
+|:--|:--|--:|--:|--:|--:|
+| **`human_eval`** ($n=100$) | `deepseek-v4.1-flash` (Equal-Evidence Direct) | 50.00% | 33.67% | 41.21% | 37.39s |
+| **`human_eval`** ($n=100$) | `gpt-6-luna` (`reasoning='low'`, Equal-Evidence Direct) | 62.00% | 38.77% | 46.79% | 41.41s |
+| **`human_eval`** ($n=100$) | Same-Backbone Full-Page Direct (+ Guided-JSON) | **99.00%** | 43.37% | 43.37% | 45.21s |
+| **`human_eval`** ($n=100$) | **WebExtract-RDM: Focused System-2** (S1 Prune → S2) | 98.00% | 43.79% | 43.79% | **18.56s (`2.4×` faster)** |
+| **`human_eval`** ($n=100$) | **WebExtract-RDM: `p_span` Dynamic Gate (`τ = 0.15`)** | 98.00% | **44.15%** | 44.15% | **18.78s (`2.4×` faster)** |
+| **`test`** ($n=2,808$) | `deepseek-v4.1-flash` (Equal-Evidence Direct) | 46.58% | 27.52% | 34.45% | 554.9s |
+| **`test`** ($n=2,808$) | `gpt-6-luna` (`reasoning='low'`, Equal-Evidence Direct) | 62.64% | 31.51% | 38.37% | 1743.5s |
+| **`test`** ($n=2,808$) | Same-Backbone Full-Page Direct (+ Guided-JSON) | 96.72% | 38.71% | 39.19% | 1050.4s |
+| **`test`** ($n=2,808$) | **WebExtract-RDM: `p_span` Dynamic Gate (`τ = 0.15`)** | 97.08% | 37.66% | 38.04% | **428.5s (`-20.1%` flat S2)** |
+| **`test`** ($n=2,808$) | **WebExtract-RDM: Focused System-2** (S1 Prune → S2) | **97.15%** | **39.17%** | **39.51%** | **426.7s (`2.46×–4.08×` faster)** |
+
+Full SFT training data provenance and `LeakageGuard` zero-overlap audit (`843` hosts / `8,990` URLs / `38,416` HTML SHA-256 digests) are documented in [`docs/SFT_DATA_PROVENANCE.md`](docs/SFT_DATA_PROVENANCE.md).
 
 ---
 
@@ -33,7 +61,7 @@ pip install -e ".[demo]"
 
 ### 2. Serve Single-GPU (`TP=1`) System-1 + System-2 Engine
 ```bash
-MODEL_DIR="/path/to/WebExtract-RDM-Qwen4-35B-A3B"
+MODEL_DIR="/path/to/WebExtract-RDM"
 
 docker run -d --init --name webextract-rdm \
   --gpus '"device=0"' --network host --ipc host \
@@ -67,7 +95,7 @@ All evaluation scripts call unmodified upstream benchmark scorers and emit per-p
 
 - **SWDE Official 8,000-Page Protocol (80 websites × 100 pages, AutoScraper / SIGIR'11 scorers)**:
   `python -m webextract.eval_swde_official_8000 --swde-raw-dir ./data/swde_raw --swde-gt-dir ./data/swde_gt --endpoints http://127.0.0.1:18504 --out-dir ./results/swde_8000`
-- **Zyte Products (140 pages, official upstream `ground-truth.json` & $2\times 2$ controlled ablation)**:
+- **Zyte (140 product pages, official upstream `ground-truth.json` & $2\times 2$ controlled ablation)**:
   `python -m webextract.eval_zyte140_2x2_ablation --zyte-root ./data/zyte --out-dir ./results/zyte140_2x2`
 - **Same-Query Paired System-1 ↔ System-2 Gating (`ScrapeGraphAI-100k` `human_eval` & `test` + `audit_tools/paired_gate.py`)**:
   `python -m webextract.eval_paired_s1_s2_gate --parquet ./data/human_eval.parquet --mode paired_dual --endpoints http://127.0.0.1:18504 --out-dir ./results/paired_gate`
