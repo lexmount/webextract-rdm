@@ -2,8 +2,8 @@
 
 Usage (run on GPU host holding the merged model directory, with HF_TOKEN exported):
   HF_TOKEN="hf_xxx_with_Lexmount_write" python3 hf_release/push_to_huggingface.py \
-    --model-dir /path/to/WebExtract-RDM-Qwen4-35B-A3B \
-    --model-repo Lexmount/WebExtract-RDM-Qwen4-35B-A3B \
+    --model-dir /path/to/WebExtract-RDM \
+    --model-repo Lexmount/WebExtract-RDM \
     --space-repo Lexmount/WebExtract-RDM-Demo
 """
 from __future__ import annotations
@@ -20,7 +20,7 @@ from huggingface_hub import HfApi
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--model-dir", type=Path, required=True)
-    ap.add_argument("--model-repo", default="Lexmount/WebExtract-RDM-Qwen4-35B-A3B")
+    ap.add_argument("--model-repo", default="Lexmount/WebExtract-RDM")
     ap.add_argument("--space-repo", default="Lexmount/WebExtract-RDM-Demo")
     ap.add_argument("--repo-root", type=Path, default=Path(__file__).resolve().parent.parent)
     ap.add_argument("--skip-space", action="store_true")
