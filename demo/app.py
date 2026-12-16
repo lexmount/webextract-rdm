@@ -445,7 +445,7 @@ def build_demo() -> gr.Blocks:
                         value="compare_both",
                         label="Execution Mode",
                     )
-                    tau_in = gr.Slider(minimum=0.05, maximum=0.95, value=0.25, step=0.05, label="p_span Gate Threshold (τ)")
+                    tau_in = gr.Slider(minimum=0.05, maximum=0.95, value=0.15, step=0.05, label="p_span Gate Threshold (τ)")
                 run_btn = gr.Button("Run Extraction & Audit Decision Trace", variant="primary")
 
         trace_md_out = gr.Markdown(label="Decision Trace Summary")

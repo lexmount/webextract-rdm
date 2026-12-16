@@ -564,7 +564,7 @@ async def run_liveweb(
         for it in items:
             gid = it["group_id"]
             qtype = it["type"]
-            is_multi = qtype in ("type_2", "type_4")  # 100% identical schema parity with Qwen4 LiveWeb-IE run
+            is_multi = qtype in ("type_3", "type_4")  # Type III & IV are multi-value per LiveWeb-IE §3.1 & ground truth
             urls = site_groups.get(gid, [])
             attr_gt: dict[str, dict[str, list[str]]] = {}
             for attr, relp in it["label"].items():

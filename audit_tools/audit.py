@@ -86,7 +86,7 @@ def audit(root: Path):
                 if field["file"] != path:
                     raise ValueError("Inconsistent attribute labels")
                 # Reproduce the measured adapter. No label value determines this decision.
-                field["array"] |= q["type"] in {"type_2", "type_4"}
+                field["array"] |= q["type"] in {"type_3", "type_4"}
                 field["ids"].append(qid)
     matrix = {"array": Counter(), "scalar": Counter()}
     collisions, source_groups = 0, set()

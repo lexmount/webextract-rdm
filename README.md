@@ -23,7 +23,7 @@ On standard structured web extraction and structural reading comprehension bench
 |:--|:--|--:|--:|--:|--:|--:|--:|
 | **SWDE (8,000p)** | AutoScraper F1 | 69.64% | 69.91% | 71.77% | 76.88% | 83.60% | **85.15%** |
 | **Zyte (140p)** | 3-Field Macro-F1 | 84.05% | 82.75% | 78.62% | 84.59% | 86.47% | **88.38%** |
-| **LiveWeb-IE** | Query Macro-F1 | 29.49% | 36.31% | 49.51% | 40.88% | 45.87% | **54.15%** |
+| **LiveWeb-IE** | Query Macro-F1 | 35.98% | 39.87% | 52.12% | 47.62% | 52.10% | **52.98%** |
 | **Expanded-SWDE** | Site-Attr F1 | 83.76% | 67.34% | 80.70% | 66.81% | 76.82% | **87.14%** |
 | **NewsXLM** | 5-Attr Macro-F1 | 56.45% | 50.43% | 61.89% | 61.28% | 67.90% | **70.18%** |
 | **WebSRC Dev** | Exact Match | 87.16% | 80.94% | **89.19%** | 80.00% | 80.25% | 87.43% |
@@ -41,15 +41,19 @@ When user schemas contain **deeply nested `array_of_objects` (`$defs`)** or requ
 | **`human_eval`** ($n=100$) | `deepseek-v4.1-flash` (Equal-Evidence Direct) | 50.00% | 33.67% | 41.21% |
 | **`human_eval`** ($n=100$) | `gpt-6-luna` (Equal-Evidence Direct) | 62.00% | 38.77% | 46.79% |
 | **`human_eval`** ($n=100$) | Same-Backbone Full-Page Direct (+ Guided-JSON) | **99.00%** | 43.37% | 43.37% |
+| **`human_eval`** ($n=100$) | WebExtract-RDM: Force System-1 (`0%` Flat S2) | 95.00% | 33.56% | 34.42% |
+| **`human_eval`** ($n=100$) | WebExtract-RDM: Matched-Budget Random Route (`50/55` S2) | 97.73% | 42.86% | 42.94% |
 | **`human_eval`** ($n=100$) | **WebExtract-RDM: Focused System-2** (S1 Prune → S2) | 98.00% | 43.79% | 43.79% |
-| **`human_eval`** ($n=100$) | **WebExtract-RDM: `p_span` Dynamic Gate (`τ = 0.15`)** | 98.00% | **44.15%** | 44.15% |
-| **`test`** ($n=2,808$) | `deepseek-v4.1-flash` (Equal-Evidence Direct) | 46.58% | 27.52% | 34.45% |
-| **`test`** ($n=2,808$) | `gpt-6-luna` (Equal-Evidence Direct) | 62.64% | 31.51% | 38.37% |
-| **`test`** ($n=2,808$) | Same-Backbone Full-Page Direct (+ Guided-JSON) | 96.72% | 38.71% | 39.19% |
-| **`test`** ($n=2,808$) | **WebExtract-RDM: `p_span` Dynamic Gate (`τ = 0.15`)** | 97.08% | 37.66% | 38.04% |
-| **`test`** ($n=2,808$) | **WebExtract-RDM: Focused System-2** (S1 Prune → S2) | **97.15%** | **39.17%** | **39.51%** |
+| **`human_eval`** ($n=100$) | **WebExtract-RDM: `p_span` Dynamic Gate (`τ = 0.15`)** | 98.00% | **44.15%** | **44.15%** |
+| **`test \ human_eval`** ($n=2,708$) | `deepseek-v4.1-flash` (Equal-Evidence Direct) | 46.68% | 27.65% | 34.62% |
+| **`test \ human_eval`** ($n=2,708$) | `gpt-6-luna` (Equal-Evidence Direct) | 62.74% | 31.54% | 38.41% |
+| **`test \ human_eval`** ($n=2,708$) | Same-Backbone Full-Page Direct (+ Guided-JSON) | 96.64% | 38.78% | 39.27% |
+| **`test \ human_eval`** ($n=2,708$) | WebExtract-RDM: Force System-1 (`0%` Flat S2) | 96.34% | 30.15% | 30.53% |
+| **`test \ human_eval`** ($n=2,708$) | WebExtract-RDM: Matched-Budget Random Route (`79.7%` Flat S2) | 96.99% | 37.46% | 37.81% |
+| **`test \ human_eval`** ($n=2,708$) | **WebExtract-RDM: `p_span` Dynamic Gate (`τ = 0.15`, `-20.3%` Flat S2)** | 97.08% | 37.82% | 38.20% |
+| **`test \ human_eval`** ($n=2,708$) | **WebExtract-RDM: Focused System-2** (S1 Prune → S2) | **97.16%** | **39.33%** | **39.66%** |
 
-Full SFT training data provenance and `LeakageGuard` zero-overlap audit (`843` hosts / `8,990` URLs / `38,416` HTML SHA-256 digests) are documented in [`docs/SFT_DATA_PROVENANCE.md`](docs/SFT_DATA_PROVENANCE.md).
+> *Note*: `test \ human_eval` ($n=2,708$: `1,458` switchable flat queries + `1,250` complex nested queries) physically excludes all 100 `(content, schema)` pairs of `human_eval` from the 2,808-item upstream `test` split so threshold selection (`τ = 0.15`) and blind test evaluation are 100% disjoint. Full SFT training data provenance and `LeakageGuard` zero-overlap audit (`843` hosts / `8,990` URLs / `38,416` HTML SHA-256 digests) are documented in [`docs/SFT_DATA_PROVENANCE.md`](docs/SFT_DATA_PROVENANCE.md).
 
 ---
 

@@ -1220,6 +1220,48 @@ def _build_swde_field_candidates(
 # ---------------------------------------------------------------------------
 
 
+def _format_tournament_candidates_trace(
+    cands: list[tuple[str, Any]],
+    tr: dict[str, Any],
+    nullable: bool,
+) -> list[dict[str, Any]]:
+    """Build auditable slot-by-slot candidate provenance & calibrated probability trace."""
+    items: list[dict[str, Any]] = []
+    if nullable:
+        items.append(
+            {
+                "slot": "A",
+                "cand_index": None,
+                "value": None,
+                "label": ABSENT_OPTION,
+                "prob": round(float(tr.get("none_prob", 0.0)), 6),
+            }
+        )
+    slot_offset = 1 if nullable else 0
+    cand_probs = tr.get("final_cand_probs")
+    if cand_probs is None:
+        cand_probs = []
+        win_ci = tr.get("cand_index")
+        if win_ci is not None:
+            cand_probs.append((int(win_ci), float(tr.get("confidence", 0.0))))
+        cand_probs.extend((int(ci), float(p)) for ci, p in (tr.get("runners") or []))
+    for pos, (ci, prob) in enumerate(cand_probs):
+        if 0 <= ci < len(cands):
+            slot_idx = slot_offset + pos
+            slot_lbl = chr(ord("A") + slot_idx) if slot_idx < 26 else f"S{slot_idx}"
+            raw_lbl, raw_val = cands[ci]
+            items.append(
+                {
+                    "slot": slot_lbl,
+                    "cand_index": ci,
+                    "value": raw_val,
+                    "label": raw_lbl,
+                    "prob": round(float(prob), 6),
+                }
+            )
+    return items
+
+
 async def extract_rdm_hybrid(
     client: DualSystemClient,
     page_key: str,
@@ -1231,8 +1273,9 @@ async def extract_rdm_hybrid(
     allow_s2_span: bool = True,
     s1_thinking: str = "off",
     unlock_flat_span_gate: bool | None = None,
-    span_gate_threshold: float = 0.25,
+    span_gate_threshold: float = 0.15,
     s2_gate_mode: str = "auto",
+    only_fields: set[str] | None = None,
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     """Unified RDM Recursive Decision + Deterministic + Short-Block System 2 Hybrid Extractor."""
     import time as _time_mod
@@ -1496,7 +1539,14 @@ async def extract_rdm_hybrid(
                     v0: Any = int(Decimal(chosen_str)) if ftype == "integer" else float(Decimal(chosen_str))
                 except Exception:
                     v0 = chosen_str
-                return fname, v0, {"type": "numeric", "conf": 1.0, "choice": v0, "rounds": 0}
+                return fname, v0, {
+                    "type": "numeric",
+                    "conf": 1.0,
+                    "choice": v0,
+                    "none_prob": 0.0,
+                    "rounds": 0,
+                    "candidates": [{"slot": "A", "cand_index": 0, "value": chosen_str, "label": cands[0][0], "prob": 1.0}],
+                }
             q = (
                 f"Which candidate is the exact `{fname}` ({fdesc}) of the main entity on this page? "
                 "Ignore strikethrough/original prices, shipping fees, product weights, and recommended/other products."
@@ -1529,14 +1579,29 @@ async def extract_rdm_hybrid(
                         tr = fb_tr
                         c_idx = fb_tr["cand_index"]
                         conf = fb_tr["confidence"]
+            cand_trace = _format_tournament_candidates_trace(cands, tr, nullable)
             if c_idx is None:
-                return fname, None, {"type": "numeric", "conf": round(conf, 4), "choice": None}
+                return fname, None, {
+                    "type": "numeric",
+                    "conf": round(conf, 4),
+                    "choice": None,
+                    "none_prob": round(float(tr.get("none_prob", 0.0)), 6),
+                    "rounds": tr["rounds"],
+                    "candidates": cand_trace,
+                }
             chosen_str = cands[c_idx][1]
             try:
                 val: Any = int(Decimal(chosen_str)) if ftype == "integer" else float(Decimal(chosen_str))
             except Exception:
                 val = chosen_str
-            return fname, val, {"type": "numeric", "conf": round(conf, 4), "choice": val, "rounds": tr["rounds"]}
+            return fname, val, {
+                "type": "numeric",
+                "conf": round(conf, 4),
+                "choice": val,
+                "none_prob": round(float(tr.get("none_prob", 0.0)), 6),
+                "rounds": tr["rounds"],
+                "candidates": cand_trace,
+            }
 
         # ---- Case 2C: Multi-Value Primitive Array (SWDE / Expanded-SWDE / NewsXLM / LiveWeb-IE lists & URL arrays) ----
         if ftype == "array":
@@ -2012,7 +2077,7 @@ async def extract_rdm_hybrid(
         s1_pt0 = getattr(getattr(client, "stats", None), "s1_prompt_tokens", 0)
         s1_ct0 = getattr(getattr(client, "stats", None), "s1_completion_tokens", 0)
         t0_s1 = _time_mod.perf_counter()
-        prop_items = list(props.items())
+        prop_items = [(k, v) for k, v in props.items() if (only_fields is None or k in only_fields)]
         if len(prop_items) >= 2:
             first_fn, first_fs = prop_items[0]
             r0 = await solve_field(first_fn, first_fs, warm_prefix=True)

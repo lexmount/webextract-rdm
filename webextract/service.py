@@ -208,6 +208,7 @@ class ExtractRequest(BaseModel):
     mode: str = Field(default="rdm_hybrid", description="rdm_hybrid (default) or s2_fullpage")
     allow_s2_span: bool = Field(default=True, description="Allow same-backbone System 2 on selected short blocks for free-form span queries")
     s1_thinking: str = Field(default="off", description="System 1 adaptive thinking mode: off | auto | on")
+    span_gate_threshold: float = Field(default=0.15, description="Frozen p_span System-1 <-> System-2 routing threshold")
 
     model_config = {"populate_by_name": True}
 
@@ -434,6 +435,7 @@ def create_app(
                     effective_query,
                     allow_s2_span=req.allow_s2_span,
                     s1_thinking=req.s1_thinking,
+                    span_gate_threshold=req.span_gate_threshold,
                 )
         except asyncio.CancelledError:
             _write_audit(

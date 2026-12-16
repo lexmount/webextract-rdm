@@ -96,6 +96,7 @@ async def decide_tournament_16(
             "confidence": 1.0,
             "none_prob": 1.0,
             "runners": [],
+            "final_cand_probs": [],
             "rounds": 0,
         }
 
@@ -110,6 +111,7 @@ async def decide_tournament_16(
             "confidence": 1.0,
             "none_prob": 0.0,
             "runners": [],
+            "final_cand_probs": [(0, 1.0)],
             "rounds": 0,
         }
 
@@ -122,21 +124,21 @@ async def decide_tournament_16(
         probs = [float(p) for p in r["probabilities"]]
         ci = int(r["choice_index"])
         if has_abs:
+            final_cand_probs = [(idx - 1, probs[idx]) for idx in range(1, len(opts))]
             if ci == 0:
-                runners = sorted(
-                    [(idx - 1, probs[idx]) for idx in range(1, len(opts))], key=lambda x: -x[1]
-                )
+                runners = sorted(final_cand_probs, key=lambda x: -x[1])
                 return {
                     "choice_index": 0,
                     "cand_index": None,
                     "confidence": probs[0],
                     "none_prob": probs[0],
                     "runners": runners[:8],
+                    "final_cand_probs": final_cand_probs,
                     "rounds": 1,
                 }
             c_idx = ci - 1
             runners = sorted(
-                [(idx - 1, probs[idx]) for idx in range(1, len(opts)) if (idx - 1) != c_idx],
+                [(idx, p) for idx, p in final_cand_probs if idx != c_idx],
                 key=lambda x: -x[1],
             )
             return {
@@ -145,15 +147,18 @@ async def decide_tournament_16(
                 "confidence": probs[ci],
                 "none_prob": probs[0],
                 "runners": runners[:8],
+                "final_cand_probs": final_cand_probs,
                 "rounds": 1,
             }
-        runners = sorted([(idx, probs[idx]) for idx in range(len(opts)) if idx != ci], key=lambda x: -x[1])
+        final_cand_probs = [(idx, probs[idx]) for idx in range(len(opts))]
+        runners = sorted([(idx, p) for idx, p in final_cand_probs if idx != ci], key=lambda x: -x[1])
         return {
             "choice_index": ci,
             "cand_index": ci,
             "confidence": probs[ci],
             "none_prob": 0.0,
             "runners": runners[:8],
+            "final_cand_probs": final_cand_probs,
             "rounds": 1,
         }
 
@@ -213,12 +218,21 @@ async def decide_tournament_16(
     # If every single bucket chose NONE decisively (zero contenders >= 0.14), short-circuit cleanly!
     if has_abs and not champions:
         avg_none = max(0.5, 1.0 - best_overall_raw)
+        s1_cands = sorted(
+            [
+                (b_indices[j], probs[1 + j])
+                for b_indices, probs in bucket_results
+                for j in range(len(b_indices))
+            ],
+            key=lambda x: x[0],
+        )
         return {
             "choice_index": 0,
             "cand_index": None,
             "confidence": avg_none,
             "none_prob": avg_none,
             "runners": [],
+            "final_cand_probs": s1_cands,
             "rounds": 1,
         }
 
@@ -248,6 +262,7 @@ async def decide_tournament_16(
                 "confidence": 0.90,
                 "none_prob": 0.90,
                 "runners": [],
+                "final_cand_probs": [],
                 "rounds": 2,
             }
         champions.sort(key=lambda x: (-x[0], x[1]))
@@ -268,12 +283,14 @@ async def decide_tournament_16(
     if len(finalist_set) == 1:
         only_gi = finalist_set[0]
         if not has_abs:
+            only_p = champions[0][2] if champions else 1.0
             return {
                 "choice_index": only_gi,
                 "cand_index": only_gi,
-                "confidence": champions[0][2] if champions else 1.0,
+                "confidence": only_p,
                 "none_prob": 0.0,
                 "runners": [],
+                "final_cand_probs": [(only_gi, only_p)],
                 "rounds": rounds_used - 1,
             }
         # Single surviving contender across all buckets that already beat NONE in its own 16-option bucket!
@@ -285,6 +302,7 @@ async def decide_tournament_16(
                 "confidence": c_raw_p,
                 "none_prob": c_p_none,
                 "runners": [],
+                "final_cand_probs": [(only_gi, c_raw_p)],
                 "rounds": rounds_used - 1,
             }
     final_opts = ([absent_option] if has_abs else []) + [substantive_options[gi] for gi in finalist_set]
@@ -295,22 +313,21 @@ async def decide_tournament_16(
     f_ci = int(f_res["choice_index"])
 
     if has_abs:
+        final_cand_probs = [(finalist_set[idx - 1], f_probs[idx]) for idx in range(1, len(final_opts))]
         if f_ci == 0:
-            runners = sorted(
-                [(finalist_set[idx - 1], f_probs[idx]) for idx in range(1, len(final_opts))],
-                key=lambda x: -x[1],
-            )
+            runners = sorted(final_cand_probs, key=lambda x: -x[1])
             return {
                 "choice_index": 0,
                 "cand_index": None,
                 "confidence": f_probs[0],
                 "none_prob": f_probs[0],
                 "runners": runners[:8],
+                "final_cand_probs": final_cand_probs,
                 "rounds": rounds_used,
             }
         win_gi = finalist_set[f_ci - 1]
         runners = sorted(
-            [(finalist_set[idx - 1], f_probs[idx]) for idx in range(1, len(final_opts)) if finalist_set[idx - 1] != win_gi],
+            [(gi, p) for gi, p in final_cand_probs if gi != win_gi],
             key=lambda x: -x[1],
         )
         return {
@@ -319,12 +336,14 @@ async def decide_tournament_16(
             "confidence": f_probs[f_ci],
             "none_prob": f_probs[0],
             "runners": runners[:8],
+            "final_cand_probs": final_cand_probs,
             "rounds": rounds_used,
         }
 
+    final_cand_probs = [(finalist_set[idx], f_probs[idx]) for idx in range(len(final_opts))]
     win_gi = finalist_set[f_ci]
     runners = sorted(
-        [(finalist_set[idx], f_probs[idx]) for idx in range(len(final_opts)) if finalist_set[idx] != win_gi],
+        [(gi, p) for gi, p in final_cand_probs if gi != win_gi],
         key=lambda x: -x[1],
     )
     return {
@@ -333,6 +352,7 @@ async def decide_tournament_16(
         "confidence": f_probs[f_ci],
         "none_prob": 0.0,
         "runners": runners[:8],
+        "final_cand_probs": final_cand_probs,
         "rounds": rounds_used,
     }
 

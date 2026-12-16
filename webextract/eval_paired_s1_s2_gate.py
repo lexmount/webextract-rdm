@@ -275,7 +275,7 @@ def _bootstrap_ci_diff(diffs: list[float], draws: int = 10000, seed: int = 1211)
     return [round(lo, 4), round(hi, 4)]
 
 
-def analyze_paired_records(records: list[dict[str, Any]], out_dir: Path, threshold: float = 0.25) -> dict[str, Any]:
+def analyze_paired_records(records: list[dict[str, Any]], out_dir: Path, threshold: float = 0.15) -> dict[str, Any]:
     """Compute full 6-policy comparison, Pareto threshold curve, paired bootstrap CIs, and paired_gate.py CSV."""
     n = len(records)
     elig_idxs = [i for i, r in enumerate(records) if r["route"] == "eligible"]
@@ -596,7 +596,7 @@ async def run_paired_dual(
         f"Force-S2 VS={p['force_focused_s2']['value_score_pct']:.2f}% | "
         f"LegacyRule VS={p['legacy_regex_rule']['value_score_pct']:.2f}% | "
         f"MatchedRand VS={p['matched_random_calls']['value_score_pct']:.2f}% | "
-        f"Gate(0.25) VS={p['learned_p_span_gate']['value_score_pct']:.2f}% (S2-elig={p['learned_p_span_gate']['s2_rate_eligible_pct']:.1f}%) | "
+        f"Gate({threshold:.2f}) VS={p['learned_p_span_gate']['value_score_pct']:.2f}% (S2-elig={p['learned_p_span_gate']['s2_rate_eligible_pct']:.1f}%) | "
         f"Oracle VS={p['oracle_upper_bound']['value_score_pct']:.2f}%",
         flush=True,
     )
@@ -785,7 +785,7 @@ def main() -> None:
     ap.add_argument("--api-key", default="")
     ap.add_argument("--concurrency", type=int, default=64)
     ap.add_argument("--max-inflight", type=int, default=28)
-    ap.add_argument("--threshold", type=float, default=0.25)
+    ap.add_argument("--threshold", type=float, default=0.15)
     ap.add_argument("--use-json-schema", action="store_true")
     ap.add_argument("--reasoning-effort", default="")
     ap.add_argument("--out-dir", type=Path, required=True)
