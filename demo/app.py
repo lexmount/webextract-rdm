@@ -219,15 +219,15 @@ def format_parser_preview(raw_html: str, url: str) -> dict[str, Any]:
         "html_attributes": len(page.attr_nodes),
         "structural_groups": len(page.groups),
         "sample_blocks": [
-            {"bid": b.bid, "tag": b.tag, "heading": b.heading[:60], "chars": len(b.text), "noise": sorted(b.noise_tags)}
+            {"bid": b.bid, "tag": b.tag, "heading": (b.heading or "")[:60], "chars": len(b.text or ""), "noise": sorted(b.noise_tags or [])}
             for b in page.blocks[:10]
         ],
         "sample_meta": [
-            {"source": m.source, "key": m.key, "value": m.value[:100]}
+            {"source": m.source, "key": m.key, "value": str(m.value or "")[:100]}
             for m in page.meta_nodes[:10]
         ],
         "sample_attributes": [
-            {"tag": a.tag, "attr": a.attr, "raw": a.value[:80], "resolved": a.resolved_url[:100]}
+            {"tag": a.tag, "attr": a.attr, "raw": str(a.value or "")[:80], "resolved": (a.resolved_url or "")[:100]}
             for a in page.attr_nodes[:10]
         ],
     }
@@ -370,7 +370,10 @@ async def run_extraction(
     except Exception as exc:
         return json.dumps({"error": f"Invalid JSON Schema: {exc}"}, indent=2), "", "Schema parse error.", "{}"
 
-    parser_diag = json.dumps(format_parser_preview(html_text, url), indent=2, ensure_ascii=False)
+    try:
+        parser_diag = json.dumps(format_parser_preview(html_text, url), indent=2, ensure_ascii=False)
+    except Exception as exc:
+        parser_diag = json.dumps({"parser_preview_error": str(exc)[:300]}, indent=2, ensure_ascii=False)
 
     if not VLLM_ENDPOINTS and not GATEWAY_URL:
         msg = (
