@@ -1,0 +1,358 @@
+{
+  "id": "bd3f56627e83bcdc14320daa73d6781604b805d8a705afef69b2e02f55594cf2",
+  "url": "https://www.smartprix.com/mobiles/tork-t15-prime-ppd1gaiamg9r",
+  "html_sha256": "c9eda4f99181dd4e0cfe7fd29a90e671b424057fd03d05b05d74c48c213bcd12",
+  "html_bytes": 116272,
+  "gold_original": {
+    "InStock": [
+      "InStock"
+    ],
+    "availability": [
+      "InStock"
+    ],
+    "brand": [
+      "Tork"
+    ],
+    "currency": [
+      "₹"
+    ],
+    "price": [
+      "949"
+    ],
+    "sku": [
+      "pd1gaiamg9r"
+    ]
+  },
+  "gold_source_qualified": {
+    "availability": [
+      "InStock"
+    ],
+    "brand": [
+      "Tork"
+    ],
+    "currency": [
+      "₹"
+    ],
+    "price": [
+      "949"
+    ],
+    "sku": [
+      "pd1gaiamg9r"
+    ],
+    "url": "https://www.smartprix.com/mobiles/tork-t15-prime-ppd1gaiamg9r",
+    "InStock": [
+      "InStock"
+    ]
+  },
+  "webextract_rdm": {
+    "pred": {
+      "price": 949.0,
+      "sku": "pd1gaiamg9r",
+      "availability": "InStock"
+    },
+    "trace_fields": {
+      "price": {
+        "type": "numeric",
+        "conf": 0.9989,
+        "choice": 949.0,
+        "none_prob": 0.000185,
+        "rounds": 1,
+        "candidates": [
+          {
+            "slot": "A",
+            "cand_index": null,
+            "value": null,
+            "label": "NONE / ABSENT — use when the main entity has no explicit value for this field on the page",
+            "prob": 0.000185
+          },
+          {
+            "slot": "B",
+            "cand_index": 0,
+            "value": "949",
+            "label": "949  [jsonld:jsonld.Product.offers.Offer.price] raw: 949",
+            "prob": 0.998895
+          }
+        ]
+      },
+      "sku": {
+        "type": "sku",
+        "conf": 0.991,
+        "choice": "pd1gaiamg9r"
+      },
+      "availability": {
+        "type": "enum",
+        "conf": 0.9798,
+        "choice": "InStock"
+      }
+    },
+    "selected_bids": [
+      "B13",
+      "B14",
+      "B17"
+    ],
+    "blocks_total": 37,
+    "decide_calls": [
+      {
+        "kind": "choice",
+        "question": "Which page block contains the primary main content for this extraction task: Extract fields: price, sku, availability? Prefer the main product/article/entity block; avoid navigation, cookie banners, recommendations, and footers.",
+        "options": [
+          "B0 <div> | Smartprix Search InAll CategoriesMobile PhonesTabletsSmartwatchesLaptopsTVsCamerasLarge AppliancesGamingPersonal AppliancesMobile AccessoriesBooks Login Sign Up",
+          "B1 <li> | Mobiles Brands Samsung Redmi (Mi) Oppo Vivo Realme Nokia Oneplus Motorola Honor Lenovo Sony HTC See All Brands→ Categories All Mobiles Smartphones Android Phone",
+          "B2 <li> | Tablets Brands Samsung Apple Asus Sony Micromax Karbonn Spice iBall Lenovo Huawei HCL Zync See All Brands→ Categories All Tablets Android Tablets Windows 8 Tabl",
+          "B3 <li> | Laptops Brands Samsung Sony Lenovo HP Dell Acer Asus Apple Toshiba HCL Fujitsu LG See All Brands→ Categories All Laptops All Computers Windows 8 Laptops Windows",
+          "B4 <li> | TVs Brands Samsung Sony LG Philips Mi Micromax Panasonic Videocon Onida Sansui Toshiba Vu See All Brands→ Categories All Televisions Smart TVs Curved TVs 3D TVs",
+          "B5 <li> | Electronics Cameras All Cameras Point & Shoot Cameras SLR Cameras Camcorders Professional Video Cam Camera Lenses Nikon Canon Sony Under ₹20,000 Under ₹30,000 A",
+          "B6 <li> | newAppliances Large Appliances All Air Conditioners Inverter AC Split AC Window AC Air Coolers All Refrigerators Single Door Multi Door Side By Side All Washing",
+          "B7 <li> | newComputers Categories All Computers All Laptops Windows Computers All in One PCs Mini PCs Tower PCs Intel Core i7 Computers Intel Core i5 Computers Intel Core",
+          "B8 <li> | Accessories Mobile Accessories All Mobile Accessories Cases And Covers Headphones And Headsets Memory Cards Screen Guards Batteries Chargers Speakers Car Access",
+          "B9 <li> | Deals",
+          "B10 <li> | News",
+          "B11 <div> [nav] | Home > Mobile Phones > Tork Mobile Phones > Tork T15 Prime Price",
+          "B12 <div> H:Tork T15 Prime Successfully Saved! Add to another list Load  | Tork T15 Prime Successfully Saved! Add to another list Load More ➕ Create New List Manage Lists New List Name List Visibility Private Public Add View All Lists ",
+          "B13 <div> | Tork T15 Prime price in India starts from ₹949. It is available at lowest price on Amazon in India as on Dec 02, 2020. Take a look at Tork T15 Prime detailed sp",
+          "B14 <div> | add to compare price alert ₹949See PricesUpdating PricesPrices Updated 9.2/ 10 Smartprix 9.2★ 1 */10 (Your Rating) 1 ratings Write a Review Product Features: Du",
+          "B15 <div> | Compare Prices Specifications User Reviews Discussions",
+          "B16 <h2> H:Tork T15 Prime Prices | Tork T15 Prime Prices",
+          "B17 <table> | Seller Seller Rating Shipping Price Details New Products Shipping: FREE 4-6 Business Days ₹949 All Variants Shipping Price Details Tork T15 Prime Basic Mobile w",
+          "B18 <div> H:Tork T15 Prime Price In India | Tork T15 Prime Price In India is ₹949. You Can Buy Tork T15 Prime Online After Finding Lowest Price Here. Tork T15 Prime Updated On 2 December 2020.",
+          "B19 <div> | Who Viewed This Also Viewed ... Realme X50 5G ₹25,999 Compare Xiaomi Redmi K30 (8GB RAM +128GB) ₹25,959 Compare Xiaomi Redmi Note 8 Pro (6GB RAM + 128GB) ₹16,00",
+          "B20 <h2> H:Tork T15 Prime Specifications | Tork T15 Prime Specifications",
+          "B21 <div> | 11 Specs Score Below Average Group: ₹750 to ₹1,250 This Phone: 11 Average: 12 Maximum: 42Motorola ATRIX",
+          "B22 <div> | Group Rank:#611out of 945 mobile phones Overall Rank:#4198out of 4716 mobile phones",
+          "B23 <div> H:Tork T15 Prime Quick Specifications | Tork T15 Prime Quick Specifications [See Full Specifications] General Dual Sim Voice Call 1000 mAh Battery Display 1.8 inches 128 x 160 pixels Camera 0.3 MP Cam",
+          "B24 <div> H:Tork T15 Prime Analysis | Tork T15 Prime Analysis Group Range: ₹750 to ₹1,250 Open all Groups Display Display Size Average This Device: 1.8 inches Group Avg: 1.8 inches Group Best: 4 inc",
+          "B25 <div> H:Tork T15 Prime Advantages | Tork T15 Prime Advantages Display In Groups General Has Dual Sim Use multiple sims at the same time. It allows you to use two services without the need to carry",
+          "B26 <div> H:Tork T15 Prime Disadvantages | Tork T15 Prime Disadvantages Display In Groups Display Low Resolution Screen 128 x 160 pixels Images, videos and text will not look very sharp. Not Very Sharp S",
+          "B27 <div> H:Tork T15 Prime Full Specifications | Tork T15 Prime Full Specifications Report An Error General Sim Type Dual Sim, GSM+GSM Dual Sim Yes Sim Size Normal SIM Device Type Feature Phone Release Date De",
+          "B28 <div> | You May Also Like ... Realme XT ₹16,999 Compare Vivo S1 Pro ₹17,999 Compare Samsung Galaxy M21 ₹13,889 Compare Realme 6 Pro ₹17,999 Compare Xiaomi Redmi Note 8 ",
+          "B29 <div> H:Tork T15 Prime Reviews | Tork T15 Prime Reviews No reviews found for this Mobile Phone. Be the first to write a review. Write a Review Heading Summary * Rating *(0/10) Not Rated Click t",
+          "B30 <div> | Discussions",
+          "B31 <div> [nav] | Related Products Samsung Galaxy M30s₹14,990 Add To Compare Xiaomi Redmi Note 9 Pro Max (8GB RAM +128GB)₹19,999 Add To Compare OnePlus Nord (8GB RAM + 128GB)₹27,",
+          "B32 <div> [nav] | Sign up for our Newsletter : Congratulations!!! You are now subscribed to our newsletter. Mobile List Samsung Mobiles Redmi / Mi Mobiles Vivo Mobiles Oppo Mobil",
+          "B33 <div> | Recently Viewed0 Recently Viewed By You (0) Compare Queue0 Mobile phones0 Add Another Product Add Another Product Add Another Product Add Another Product Compar",
+          "B34 <div> | Search The Product To Add Select A Product From Search Suggestions Report An Error Emailyour email will not be published Subject--select--Incorrect PriceIncorre",
+          "B35 <div> | TOP ↑",
+          "B36 <div> | Loading ..."
+        ],
+        "state_chars": 158,
+        "choice_index": 14,
+        "probabilities": [
+          0.0014094325476621229,
+          0.0009094419502408297,
+          0.0016303068683985796,
+          0.001342057839262745,
+          0.001458762919397595,
+          0.0013052691467218542,
+          0.000860265807929038,
+          0.0020362853836105956,
+          0.0006698726020114266,
+          0.0004602900063466947,
+          0.0008366840714453637,
+          0.01548935651740221,
+          0.001016388227430199,
+          0.1431285373170607,
+          0.7585703715364324,
+          0.0005749112822339252,
+          0.002339884645134171,
+          0.05562970652567407,
+          0.0013052691467218542,
+          0.0015856166498594397,
+          0.00045393739953923147,
+          0.0016303068683985796,
+          0.0007281245889308798,
+          0.000688752797914974,
+          0.00030336406494091477,
+          0.0005993873493856541,
+          0.0003162793780585557,
+          0.0008366840714453637,
+          0.00013177387392686454,
+          0.00036852101618077836,
+          0.00020273666807557692,
+          0.0001556884080567623,
+          0.0003076094798946937,
+          0.00014726988798643983,
+          0.0002829998681997554,
+          0.0001364326342294298,
+          0.0001514206538597247
+        ],
+        "prompt_tokens": 1740,
+        "completion_tokens": 1,
+        "latency_s": 0.221
+      },
+      {
+        "kind": "choice",
+        "question": "Which candidate is the exact `price` (Current price of the page's main product, not original price or a recommendation. Null if absent.) of the main entity on this page? Ignore strikethrough/original prices, shipping fees, product weights, and recommended/other products.",
+        "options": [
+          "NONE / ABSENT — use when the main entity has no explicit value for this field on the page",
+          "949  [jsonld:jsonld.Product.offers.Offer.price] raw: 949",
+          "15  [jsonld:jsonld.Product.offers.Offer.url] raw: https://www.smartprix.com/mobiles/tork-t15-prime-ppd1gaiamg9r",
+          "949  [DOM<span>] raw: ₹949See Prices",
+          "790  [DOM<td> row=Tork T15 Prime Basic Mobile with Accessories (] raw: ₹790",
+          "100  [DOM<div>] raw: ► Get 10% cashback up to Rs. 100 using Visa Signature or Visa Infinite cards. Sh…",
+          "50  [DOM<div>] raw: ► Flat Rs.50 back on minimum order of Rs.50 using Amazon Pay UPI. For Android Ap…",
+          "3000  [DOM<div>] raw: ► No cost EMI available on Amazon Pay ICICI credit card on orders above Rs.3000",
+          "100000  [DOM<div>] raw: ► Avail EMI on Debit Cards. Get credit up to ₹1,00,000.!",
+          "50  [DOM<span>] raw: ► Flat Rs.50 back Amazon Pay Balance on minimum order of Rs.50 using Amazon…",
+          "2000  [DOM<div>] raw: ► Get 5% cashback on a minimum purchase of Rs 2000 with HDFC Bank Debit Cards",
+          "500  [script:PRICE] raw: 500",
+          "5000  [DOM<dd> dt=Price | prev=Price] raw: Under ₹5,000",
+          "5000  [DOM<a> dt=Price] raw: Under ₹5,000",
+          "10000  [DOM<dd> dt=Price] raw: ₹10,000 to ₹15,000",
+          "10000  [DOM<a> dt=Price] raw: ₹10,000 to ₹15,000"
+        ],
+        "state_chars": 5414,
+        "choice_index": 1,
+        "probabilities": [
+          0.00018478302896955215,
+          0.998895371069481,
+          3.3198569895913145e-05,
+          0.0003726579220138076,
+          6.379573606947307e-05,
+          2.4795461070579376e-05,
+          1.9577954836821747e-05,
+          2.849233172081044e-05,
+          1.7396620486955786e-05,
+          2.621286614591149e-05,
+          2.7328843326831697e-05,
+          0.0001809090026629287,
+          3.274038601572702e-05,
+          3.274038601572702e-05,
+          2.7711295612839298e-05,
+          3.228852567504037e-05
+        ],
+        "prompt_tokens": 2230,
+        "completion_tokens": 1,
+        "latency_s": 0.193
+      },
+      {
+        "kind": "choice",
+        "question": "Which candidate is the exact `price` (Current price of the page's main product, not original price or a recommendation. Null if absent.) of the main entity on this page? Ignore strikethrough/original prices, shipping fees, product weights, and recommended/other products.",
+        "options": [
+          "NONE / ABSENT — use when the main entity has no explicit value for this field on the page",
+          "15000  [DOM<dd> dt=Price] raw: ₹15,000 to ₹20,000",
+          "15000  [DOM<a> dt=Price] raw: ₹15,000 to ₹20,000",
+          "20000  [DOM<dd> dt=Price] raw: Under ₹20,000",
+          "20000  [DOM<a> dt=Price] raw: Under ₹20,000",
+          "30000  [DOM<dd> dt=Price] raw: Under ₹30,000",
+          "30000  [DOM<a> dt=Price] raw: Under ₹30,000",
+          "40000  [DOM<dd> dt=Price] raw: Under ₹40,000",
+          "40000  [DOM<a> dt=Price] raw: Under ₹40,000",
+          "50000  [DOM<dd> dt=Price] raw: Under ₹50,000"
+        ],
+        "state_chars": 5414,
+        "choice_index": 0,
+        "probabilities": [
+          0.9959511027792591,
+          0.0010173242998378009,
+          0.00044190060564909626,
+          0.001169001912733642,
+          0.00023644137742553318,
+          0.00022678626035099665,
+          0.00018157140491431383,
+          0.0002534553031148756,
+          0.00030789278182467985,
+          0.00021452327489004851
+        ],
+        "prompt_tokens": 1998,
+        "completion_tokens": 1,
+        "latency_s": 0.245
+      },
+      {
+        "kind": "choice",
+        "question": "Which candidate is the exact `sku` (Main product SKU or unique product identifier. Null if absent.) of the main product? Prefer the primary product SKU / Product Code / Ref / ASIN / GTIN / EAN (explicit visible SKU/Product-Code label, primary Product JSON-LD sku/productID, form product_id, or canonical URL ID); ignore internal sub-offer/category tokens, tracking/session IDs, and generic model names when a SKU exists.",
+        "options": [
+          "NONE / ABSENT — use when the main entity has no explicit value for this field on the page",
+          "pd1gaiamg9r  [jsonld:jsonld.Product.sku]",
+          "sku:pd1gaiamg9r  [jsonld:jsonld.Product.productId]",
+          "tork-t15-prime-ppd1gaiamg9r  [URL:canonical_url.path[1]]",
+          "ppd1gaiamg9r  [URL:canonical_url.path[1]]"
+        ],
+        "state_chars": 5414,
+        "choice_index": 1,
+        "probabilities": [
+          0.001558479247984395,
+          0.9910134930712506,
+          0.00011829117228437092,
+          0.00027232477729788405,
+          0.00703741173118266
+        ],
+        "prompt_tokens": 1860,
+        "completion_tokens": 1,
+        "latency_s": 0.161
+      },
+      {
+        "kind": "choice",
+        "question": "What is the exact value of `availability` (Main product stock status. Null if unknown.) for the main entity on this page?",
+        "options": [
+          "InStock: use when the main product is explicitly available, purchasable, or in stock (e.g., Add to Cart / In Stock)",
+          "OutOfStock: use when the main product is explicitly unavailable, sold out, or out of stock",
+          "null: use when stock status or value is not stated and cannot be determined"
+        ],
+        "state_chars": 5990,
+        "choice_index": 0,
+        "probabilities": [
+          0.9797718165588183,
+          0.019586667027452494,
+          0.0006415164137292384
+        ],
+        "prompt_tokens": 1941,
+        "completion_tokens": 1,
+        "latency_s": 0.132
+      }
+    ],
+    "usage": {
+      "s1_calls": 5,
+      "s2_calls": 0,
+      "s1_prompt_tokens": 9769,
+      "s1_completion_tokens": 5,
+      "s2_prompt_tokens": 0,
+      "s2_completion_tokens": 0,
+      "s1_seconds": 0.95,
+      "s2_seconds": 0.0,
+      "errors": 0,
+      "failovers": 0
+    }
+  },
+  "base_qwen4_direct_rerun": {
+    "raw_content": "{\"price\": 949, \"sku\": null, \"availability\": \"OutOfStock\"}",
+    "parsed": {
+      "price": 949,
+      "sku": null,
+      "availability": "OutOfStock"
+    },
+    "usage": {
+      "prompt_tokens": 11291,
+      "total_tokens": 11312,
+      "completion_tokens": 21,
+      "completion_tokens_details": null
+    },
+    "prompt_chars": 36607
+  },
+  "stored_www27_preds": {
+    "A_base_single": {
+      "price": 949.0,
+      "sku": "pd1gaiamg9r",
+      "availability": "InStock"
+    },
+    "B_base_recursive": {
+      "price": 949.0,
+      "sku": "tork-t15-prime-ppd1gaiamg9r",
+      "availability": "InStock"
+    },
+    "C_sft_single": {
+      "price": 949.0,
+      "sku": "pd1gaiamg9r",
+      "availability": "InStock"
+    },
+    "D_sft_recursive": {
+      "price": 949.0,
+      "sku": "pd1gaiamg9r",
+      "availability": "InStock"
+    },
+    "base_equal_evidence_direct": {
+      "price": 949,
+      "sku": null,
+      "availability": "OutOfStock"
+    }
+  }
+}
